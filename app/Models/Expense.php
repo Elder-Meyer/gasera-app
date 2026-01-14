@@ -16,4 +16,14 @@ class Expense extends Model
     {
         return $this->belongsTo(Provider::class);
     }
+
+    public function scopeFilterByDate($query, $start, $end)
+    {
+        return $query->whereBetween('date', [$start, $end]);
+    }
+
+    public function scopeFilterByProvider($query, $providerId)
+    {
+        return $query->where('provider_id', $providerId);
+    }
 }
