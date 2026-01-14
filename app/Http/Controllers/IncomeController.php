@@ -3,63 +3,99 @@
 namespace App\Http\Controllers;
 
 use App\Models\Income;
+use App\Models\Provider;
 use Illuminate\Http\Request;
 
 class IncomeController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $startDate = $request->input('start_date');
+        $endDate = $request->input('end_date');
+        $providerId = $request->input('provider_id');
+        $searchConcept = $request->input('search_concept');
+
+        $incomes = Income::query()
+            ->with('provider') // Cargar relación para mostrar nombre del proveedor
+            ->when($startDate && $endDate, function ($query) use ($startDate, $endDate) {
+                $query->whereBetween('date', [$startDate, $endDate]);
+            })
+            ->when($providerId, function ($query) use ($providerId) {
+                $query->where('provider_id', $providerId);
+            })
+            ->when($searchConcept, function ($query) use ($searchConcept) {
+                $query->where('concept', 'like', "%{$searchConcept}%");
+            })
+            ->orderBy('date', 'desc')
+            ->paginate(15);
+
+        $providers = Provider::orderBy('name')->get();
+
+        return view('incomes.index', compact(
+            'incomes',
+            'providers',
+            'startDate',
+            'endDate',
+            'providerId',
+            'searchConcept'
+        ));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        $providers = Provider::orderBy('name')->get();
+        return view('incomes.create', compact('providers'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
+        $validated = $request->validate([
+            'provider_id'   => 'required|exists:providers,id',
+            'amount'        => 'required|numeric|min:0.01',
+            'concept'       => 'required|string|max:255',
+            'date'          => 'required|date',
+            'description'   => 'nullable|string|max:1000',
+        ]);
+
+        Income::create($validated);
+
+        return redirect()->route('incomes.index')
+            ->with('success', 'Ingreso registrado correctamente.');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(Income $income)
     {
-        //
+        $income->load('provider');
+        return view('incomes.show', compact('income'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Income $income)
     {
-        //
+        $providers = Provider::orderBy('name')->get();
+        return view('incomes.edit', compact('income', 'providers'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, Income $income)
     {
-        //
+        $validated = $request->validate([
+            'provider_id'   => 'required|exists:providers,id',
+            'amount'        => 'required|numeric|min:0.01',
+            'concept'       => 'required|string|max:255',
+            'date'          => 'required|date',
+            'description'   => 'nullable|string|max:1000',
+        ]);
+
+        $income->update($validated);
+
+        return redirect()->route('incomes.index')
+            ->with('success', 'Ingreso actualizado correctamente.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Income $income)
     {
-        //
+        $income->delete();
+
+        return redirect()->route('incomes.index')
+            ->with('success', 'Ingreso eliminado correctamente.');
     }
 }

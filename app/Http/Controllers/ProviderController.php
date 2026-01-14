@@ -10,9 +10,14 @@ class ProviderController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $search = $request->input('search');
+        $providers = Provider::query()
+            ->when($search, fn($q) => $q->where('name', 'like', "%$search%"))
+            ->paginate(10);  // Paginación
+
+        return view('providers.index', compact('providers', 'search'));
     }
 
     /**
@@ -20,7 +25,7 @@ class ProviderController extends Controller
      */
     public function create()
     {
-        //
+        return view('providers.create');
     }
 
     /**
@@ -28,7 +33,12 @@ class ProviderController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $validated = $request->validate([
+            'name' => 'required|unique:providers|max:255',
+        ]);
+
+        Provider::create($validated);
+        return redirect()->route('providers.index')->with('success', 'Proveedor creado');
     }
 
     /**
@@ -36,7 +46,7 @@ class ProviderController extends Controller
      */
     public function show(Provider $provider)
     {
-        //
+        return view('providers.show', compact('provider'));
     }
 
     /**
@@ -44,7 +54,7 @@ class ProviderController extends Controller
      */
     public function edit(Provider $provider)
     {
-        //
+        return view('providers.edit', compact('provider'));
     }
 
     /**
@@ -52,7 +62,12 @@ class ProviderController extends Controller
      */
     public function update(Request $request, Provider $provider)
     {
-        //
+        $validated = $request->validate([
+            'name' => 'required|max:255|unique:providers,name,' . $provider->id,
+        ]);
+
+        $provider->update($validated);
+        return redirect()->route('providers.index')->with('success', 'Proveedor actualizado');
     }
 
     /**
@@ -60,6 +75,7 @@ class ProviderController extends Controller
      */
     public function destroy(Provider $provider)
     {
-        //
+        $provider->delete();
+        return redirect()->route('providers.index')->with('success', 'Proveedor eliminado');
     }
 }
