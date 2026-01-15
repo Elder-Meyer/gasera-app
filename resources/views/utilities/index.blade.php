@@ -1,81 +1,130 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="container mx-auto px-4 py-8">
-        <h1 class="text-3xl font-bold text-gray-800 mb-8 text-center">Utilidades - Resumen por Proveedor</h1>
+    <div class="container mx-auto px-4 py-4 md:py-8 max-w-7xl">
+        <!-- Título principal -->
+        <h1 class="text-3xl md:text-4xl font-bold text-neutral-900 mb-5 md:mb-10 text-center">
+            Resumen por Proveedor
+        </h1>
 
-        <!-- Filtros -->
-        <form method="GET" action="{{ route('utilities.index') }}" class="mb-10 bg-white p-6 rounded-xl shadow-lg">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Desde</label>
-                    <input type="date" name="start_date" value="{{ $startDate }}"
-                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500">
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Hasta</label>
-                    <input type="date" name="end_date" value="{{ $endDate }}"
-                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500">
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Proveedor</label>
-                    <select name="provider_id" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500">
-                        <option value="">Todos los proveedores</option>
-                        @foreach($allProviders as $prov)
-                            <option value="{{ $prov->id }}" {{ $providerId == $prov->id ? 'selected' : '' }}>
-                                {{ $prov->name }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="flex items-end gap-4">
-                    <button type="submit"
-                            class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 rounded-lg transition w-full md:w-auto">
-                        Aplicar Filtros
-                    </button>
+        <!-- Filtros - Tarjeta elevada con colapsable en móvil -->
+        <div x-data="{ filtersOpen: false }" class="bg-white rounded-xl shadow-md border border-neutral-200 overflow-hidden mb-4 md:mb-12">
+            <!-- Cabecera del colapsable (visible siempre) -->
+            <div class="flex items-center justify-between px-6 py-4 bg-neutral-50 border-b border-neutral-200 md:hidden">
+                <h3 class="text-lg font-medium text-neutral-800">Filtros</h3>
+                <button @click="filtersOpen = !filtersOpen"
+                        class="text-neutral-600 hover:text-neutral-900 focus:outline-none transition duration-200"
+                        aria-expanded="filtersOpen" aria-controls="filters-content">
+                    <span x-text="filtersOpen ? 'Ocultar' : 'Mostrar filtros'"></span>
+                    <svg x-show="!filtersOpen" class="h-5 w-5 inline ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                    <svg x-show="filtersOpen" class="h-5 w-5 inline ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Contenido de filtros - colapsable en móvil, siempre visible en md+ -->
+            <div 
+                x-show="filtersOpen || window.innerWidth >= 768" 
+                x-cloak
+                @resize.window="if (window.innerWidth >= 768) filtersOpen = true"
+                x-init="$watch('$window.innerWidth', value => { if (value >= 768) filtersOpen = true })"
+                id="filters-content"
+                class="p-6 md:p-8 transition-all duration-300 ease-in-out">
+                <form method="GET" action="{{ route('utilities.index') }}" class="grid grid-cols-1 md:grid-cols-4 gap-3 md:gap-6">
+                    <!-- Desde -->
+                    <div>
+                        <label for="start_date" class="block text-sm font-medium text-neutral-700 mb-2">
+                            Desde
+                        </label>
+                        <input type="date" id="start_date" name="start_date" value="{{ $startDate }}"
+                            class="w-full border border-neutral-300 rounded-lg px-4 py-3 text-neutral-900 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition duration-200">
+                    </div>
+
+                    <!-- Hasta -->
+                    <div>
+                        <label for="end_date" class="block text-sm font-medium text-neutral-700 mb-2">
+                            Hasta
+                        </label>
+                        <input type="date" id="end_date" name="end_date" value="{{ $endDate }}"
+                            class="w-full border border-neutral-300 rounded-lg px-4 py-3 text-neutral-900 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition duration-200">
+                    </div>
+
+                    <!-- Proveedor -->
+                    <div>
+                        <label for="provider_id" class="block text-sm font-medium text-neutral-700 mb-2">
+                            Proveedor
+                        </label>
+                        <select id="provider_id" name="provider_id"
+                                class="w-full border border-neutral-300 rounded-lg px-4 py-3 text-neutral-900 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition duration-200">
+                            <option value="">Todos</option>
+                            @foreach($allProviders as $prov)
+                                <option value="{{ $prov->id }}" {{ $providerId == $prov->id ? 'selected' : '' }}>
+                                    {{ $prov->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <!-- Botones de acción -->
+                    <div class="flex items-end gap-4 md:flex-row flex-col">
+                        <button type="submit"
+                                class="flex-1 md:flex-none bg-primary-600 hover:bg-primary-700 text-white font-medium px-6 py-3 rounded-lg shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition duration-200">
+                            Aplicar Filtros
+                        </button>
+                    </div>
                     @if($startDate || $endDate || $providerId)
                         <a href="{{ route('utilities.index') }}"
-                           class="text-indigo-600 hover:text-indigo-800 underline text-sm self-center">
-                            Limpiar
+                        class="text-primary-600 hover:text-primary-800 underline font-medium transition duration-200 self-start md:self-end">
+                            Limpiar filtros
                         </a>
                     @endif
-                </div>
+                </form>
             </div>
-        </form>
+        </div>
 
-        <!-- Tarjetas de resumen global -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-            <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-green-500">
-                <h3 class="text-lg font-semibold text-gray-700 mb-2">Total Ingresos</h3>
-                <p class="text-3xl font-bold text-green-700">${{ number_format($totalIncomes, 2) }}</p>
-            </div>
-
-            <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-red-500">
-                <h3 class="text-lg font-semibold text-gray-700 mb-2">Total Gastos</h3>
-                <p class="text-3xl font-bold text-red-700">${{ number_format($totalExpenses, 2) }}</p>
+        <!-- Tarjetas de resumen global - Elevadas con borde de color -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6 mb-4 md:mb-12">
+            <!-- Ingresos -->
+            <div class="bg-white rounded-xl shadow-md border-l-4 border-secondary-500 p-6">
+                <h3 class="text-lg font-medium text-neutral-700 mb-3">Total Ingresos</h3>
+                <p class="text-3xl font-bold text-secondary-600">
+                    ${{ number_format($totalIncomes, 2) }}
+                </p>
             </div>
 
-            <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 {{ $utilidadBrutaGlobal >= 0 ? 'border-green-500' : 'border-red-500' }}">
-                <h3 class="text-lg font-semibold text-gray-700 mb-2">Utilidad Bruta</h3>
-                <p class="text-3xl font-bold {{ $utilidadBrutaGlobal >= 0 ? 'text-green-700' : 'text-red-700' }}">
+            <!-- Gastos -->
+            <div class="bg-white rounded-xl shadow-md border-l-4 border-accent-500 p-6">
+                <h3 class="text-lg font-medium text-neutral-700 mb-3">Total Gastos</h3>
+                <p class="text-3xl font-bold text-accent-600">
+                    ${{ number_format($totalExpenses, 2) }}
+                </p>
+            </div>
+
+            <!-- Utilidad Bruta -->
+            <div class="bg-white rounded-xl shadow-md border-l-4 {{ $utilidadBrutaGlobal >= 0 ? 'border-secondary-500' : 'border-accent-500' }} p-6">
+                <h3 class="text-lg font-medium text-neutral-700 mb-3">Utilidad Bruta</h3>
+                <p class="text-3xl font-bold {{ $utilidadBrutaGlobal >= 0 ? 'text-secondary-600' : 'text-accent-600' }}">
                     ${{ number_format($utilidadBrutaGlobal, 2) }}
                 </p>
             </div>
         </div>
 
-        <!-- Tabla por proveedor -->
+        <!-- Tabla por proveedor - Manteniendo tu estructura funcional -->
         <div class="bg-white rounded-xl shadow-lg overflow-hidden">
-            <table class="min-w-full divide-y divide-gray-200">
-                <thead class="bg-gray-50">
+            <table class="min-w-full divide-y divide-neutral-200">
+                <thead class="bg-neutral-50">
                     <tr>
-                        <th class="px-6 py-4 text-left text-sm font-semibold text-gray-700 uppercase">Proveedor</th>
-                        <th class="px-6 py-4 text-right text-sm font-semibold text-gray-700 uppercase">Ingresos</th>
-                        <th class="px-6 py-4 text-right text-sm font-semibold text-gray-700 uppercase">Gastos</th>
-                        <th class="px-6 py-4 text-right text-sm font-semibold text-gray-700 uppercase">Utilidad Bruta</th>
-                        <th class="px-6 py-4 text-center text-sm font-semibold text-gray-700 uppercase">Detalle</th>
+                        <th class="px-6 py-4 text-left text-sm font-semibold text-neutral-700 uppercase tracking-wider">Proveedor</th>
+                        <th class="px-6 py-4 text-right text-sm font-semibold text-neutral-700 uppercase tracking-wider">Ingresos</th>
+                        <th class="px-6 py-4 text-right text-sm font-semibold text-neutral-700 uppercase tracking-wider">Gastos</th>
+                        <th class="px-6 py-4 text-right text-sm font-semibold text-neutral-700 uppercase tracking-wider">Utilidad Bruta</th>
+                        <th class="px-6 py-4 text-center text-sm font-semibold text-neutral-700 uppercase tracking-wider">Detalle</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-200 bg-white">
+                <tbody class="divide-y divide-neutral-200 bg-white">
                     @forelse($providers as $provider)
                         @php
                             $provIncomes = $provider->incomes->sum('amount');
@@ -83,77 +132,82 @@
                             $provUtilidad = $provIncomes - $provExpenses;
                         @endphp
 
-                        <!-- Fila principal del proveedor -->
-                        <tbody x-data="{ open: false }" class="hover:bg-gray-50 transition duration-150">
+                        <!-- Fila principal -->
+                        <tbody x-data="{ open: false }" class="hover:bg-neutral-50 transition duration-200">
                             <tr class="hover:bg-gray-50 transition duration-150">
-                                <td class="px-6 py-5 text-sm font-medium text-gray-900">{{ $provider->name }}</td>
-                                <td class="px-6 py-5 text-right text-sm font-medium text-green-700">${{ number_format($provIncomes, 2) }}</td>
-                                <td class="px-6 py-5 text-right text-sm font-medium text-red-700">${{ number_format($provExpenses, 2) }}</td>
-                                <td class="px-6 py-5 text-right text-sm font-bold {{ $provUtilidad >= 0 ? 'text-green-700' : 'text-red-700' }}">${{ number_format($provUtilidad, 2) }}</td>
+                                <td class="px-6 py-5 text-sm font-medium text-neutral-900">
+                                    {{ $provider->name }}
+                                </td>
+                                <td class="px-6 py-5 text-right text-sm font-medium text-secondary-700">
+                                    ${{ number_format($provIncomes, 2) }}
+                                </td>
+                                <td class="px-6 py-5 text-right text-sm font-medium text-accent-700">
+                                    ${{ number_format($provExpenses, 2) }}
+                                </td>
+                                <td class="px-6 py-5 text-right text-sm font-bold {{ $provUtilidad >= 0 ? 'text-secondary-700' : 'text-accent-700' }}">
+                                    ${{ number_format($provUtilidad, 2) }}
+                                </td>
                                 <td class="px-6 py-5 text-center">
-                                    <button @click="open = !open" class="text-indigo-600 hover:text-indigo-800 font-medium transition focus:outline-none">
+                                    <button @click="open = !open"
+                                            class="text-primary-600 hover:text-primary-800 font-medium transition duration-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 rounded px-3 py-1">
                                         <span x-text="open ? 'Ocultar' : 'Ver'"></span>
                                     </button>
                                 </td>
                             </tr>
-
-                            <!-- Fila expandible (detalle) - SOLO visible cuando open = true -->
-                            <tr x-show="open" class="bg-gray-50 transition-all duration-300 ease-in-out">
+                            
+                            <!-- Fila expandible -->
+                            <tr x-show="open" class="bg-neutral-50 transition-all duration-300 ease-in-out">
                                 <td colspan="5" class="px-6 py-6">
                                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
                                         <!-- Ingresos -->
-                                        <div>
-                                            <h4 class="font-semibold text-green-700 mb-3 text-lg">
+                                        <div class="bg-white rounded-lg shadow-sm p-5">
+                                            <h4 class="font-semibold text-secondary-700 mb-4 text-lg">
                                                 Ingresos ({{ $provider->incomes->count() }})
                                             </h4>
                                             @if($provider->incomes->isNotEmpty())
-                                                <ul class="space-y-3 text-sm">
+                                                <ul class="space-y-4 text-sm">
                                                     @foreach($provider->incomes as $income)
-                                                        <li class="bg-white p-3 rounded-lg shadow-sm">
-                                                            <span class="font-medium">{{ $income->date->format('d/m/Y') }}</span> —
-                                                            <span class="text-gray-700">{{ $income->concept }}</span>
-                                                            <span class="float-right font-bold text-green-700">
-                                                                ${{ number_format($income->amount, 2) }}
-                                                            </span>
+                                                        <li class="border-l-4 border-secondary-300 pl-4">
+                                                            <div class="flex justify-between items-baseline">
+                                                                <span class="font-medium text-neutral-900">{{ $income->date->format('d/m/Y') }}</span>
+                                                                <span class="font-bold text-secondary-700">${{ number_format($income->amount, 2) }}</span>
+                                                            </div>
+                                                            <div class="text-neutral-700">{{ $income->concept }}</div>
                                                             @if($income->description)
-                                                                <p class="text-gray-600 mt-1 text-xs italic">
-                                                                    {{ $income->description }}
-                                                                </p>
+                                                                <p class="text-neutral-600 text-xs mt-1 italic">{{ $income->description }}</p>
                                                             @endif
                                                         </li>
                                                     @endforeach
                                                 </ul>
                                             @else
-                                                <p class="text-gray-500 italic text-center py-4">
+                                                <p class="text-neutral-500 italic text-center py-6">
                                                     No hay ingresos en este período
                                                 </p>
                                             @endif
                                         </div>
     
                                         <!-- Gastos -->
-                                        <div>
-                                            <h4 class="font-semibold text-red-700 mb-3 text-lg">
+                                        <div class="bg-white rounded-lg shadow-sm p-5">
+                                            <h4 class="font-semibold text-accent-700 mb-4 text-lg">
                                                 Gastos ({{ $provider->expenses->count() }})
                                             </h4>
                                             @if($provider->expenses->isNotEmpty())
-                                                <ul class="space-y-3 text-sm">
+                                                <ul class="space-y-4 text-sm">
                                                     @foreach($provider->expenses as $expense)
-                                                        <li class="bg-white p-3 rounded-lg shadow-sm">
-                                                            <span class="font-medium">{{ $expense->date->format('d/m/Y') }}</span> —
-                                                            <span class="text-gray-700">{{ $expense->concept }}</span>
-                                                            <span class="float-right font-bold text-red-700">
-                                                                ${{ number_format($expense->amount, 2) }}
-                                                            </span>
+                                                        <li class="border-l-4 border-accent-300 pl-4">
+                                                            <div class="flex justify-between items-baseline">
+                                                                <span class="font-medium text-neutral-900">{{ $expense->date->format('d/m/Y') }}</span>
+                                                                <span class="font-bold text-accent-700">${{ number_format($expense->amount, 2) }}</span>
+                                                            </div>
+                                                            <div class="text-neutral-700">{{ $expense->concept }}</div>
                                                             @if($expense->description)
-                                                                <p class="text-gray-600 mt-1 text-xs italic">
-                                                                    {{ $expense->description }}
-                                                                </p>
+                                                                <p class="text-neutral-600 text-xs mt-1 italic">{{ $expense->description }}</p>
                                                             @endif
                                                         </li>
                                                     @endforeach
                                                 </ul>
                                             @else
-                                                <p class="text-gray-500 italic text-center py-4">
+                                                <p class="text-neutral-500 italic text-center py-6">
                                                     No hay gastos en este período
                                                 </p>
                                             @endif
@@ -163,10 +217,9 @@
                             </tr>
                         </tbody>
 
-
                     @empty
                         <tr>
-                            <td colspan="5" class="px-6 py-12 text-center text-gray-600 text-lg">
+                            <td colspan="5" class="px-6 py-16 text-center text-neutral-600 text-lg">
                                 No hay datos para mostrar con los filtros aplicados.
                             </td>
                         </tr>
