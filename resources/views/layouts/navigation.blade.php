@@ -18,19 +18,19 @@
                     </x-nav-link> --}}
                     <x-nav-link :href="route('utilities.index')" :active="request()->routeIs('utilities.index')"
                                 class="text-neutral-700 hover:text-primary-600 active:text-primary-700">
-                        {{ __('Utilities')}}
+                        Utilities
                     </x-nav-link>
                     <x-nav-link :href="route('providers.index')" :active="request()->routeIs('providers.index')"
                                 class="text-neutral-700 hover:text-primary-600 active:text-primary-700">
-                        {{ __('Providers')}}
+                        Providers
                     </x-nav-link>
                     <x-nav-link :href="route('incomes.index')" :active="request()->routeIs('incomes.index')"
                                 class="text-neutral-700 hover:text-primary-600 active:text-primary-700">
-                        {{ __('Incomes')}}
+                        Incomes
                     </x-nav-link>
                     <x-nav-link :href="route('expenses.index')" :active="request()->routeIs('expenses.index')"
                                 class="text-neutral-700 hover:text-primary-600 active:text-primary-700">
-                        {{ __('Expenses')}}
+                        Expenses
                     </x-nav-link>
                 </div>
             </div>
@@ -52,7 +52,7 @@
 
                     <x-slot name="content">
                         <x-dropdown-link :href="route('profile.edit')" class="text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900">
-                            {{ __('Perfil') }}
+                            Perfil
                         </x-dropdown-link>
 
                         <!-- Authentication -->
@@ -62,7 +62,7 @@
                             <x-dropdown-link :href="route('logout')"
                                              onclick="event.preventDefault(); this.closest('form').submit();"
                                              class="text-accent-700 hover:bg-accent-50 hover:text-accent-900">
-                                {{ __('Cerrar sesión') }}
+                                Cerrar sesión
                             </x-dropdown-link>
                         </form>
                     </x-slot>
@@ -95,16 +95,16 @@
                 {{ __('Dashboard') }}
             </x-responsive-nav-link> --}}
             <x-responsive-nav-link :href="route('utilities.index')" :active="request()->routeIs('utilities.index')">
-                {{ __('Utilities')}}
+                Utilities
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('providers.index')" :active="request()->routeIs('providers.index')">
-                {{ __('Providers')}}
+                Providers
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('incomes.index')" :active="request()->routeIs('incomes.index')">
-                {{ __('Incomes')}}
+                Incomes
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('expenses.index')" :active="request()->routeIs('expenses.index')">
-                {{ __('Expenses')}}
+                Expenses
             </x-responsive-nav-link>
         </div>
 
@@ -117,7 +117,7 @@
 
             <div class="mt-3 space-y-1">
                 <x-responsive-nav-link :href="route('profile.edit')">
-                    {{ __('Perfil') }}
+                    Perfil
                 </x-responsive-nav-link>
 
                 <form method="POST" action="{{ route('logout') }}">
@@ -126,7 +126,7 @@
                     <x-responsive-nav-link :href="route('logout')"
                                            onclick="event.preventDefault(); this.closest('form').submit();"
                                            class="text-accent-700 hover:bg-accent-50">
-                        {{ __('Cerrar sesión') }}
+                        Cerrar sesión
                     </x-responsive-nav-link>
                 </form>
             </div>
