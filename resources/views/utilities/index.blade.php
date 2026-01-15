@@ -112,25 +112,25 @@
             </div>
         </div>
 
-        <!-- Tabla por proveedor - Con scroll horizontal, cabecera sticky y textos truncados -->
+        <!-- Tabla por proveedor - Scroll horizontal + sticky header + textos truncados -->
         <div class="bg-white rounded-xl shadow-lg overflow-hidden">
-            <div class="overflow-x-auto max-h-[95dvh] custom-scrollbar">
-                <table class="min-w-full divide-y divide-neutral-200 table-fixed w-full">
-                    <thead class="bg-neutral-50 sticky top-0 z-100 shadow-sm">
+            <div class="overflow-x-auto max-h-[95dvh] overflow-y-auto custom-scrollbar">
+                <table class="min-w-[900px] md:min-w-full divide-y divide-neutral-200 table-fixed w-full">
+                    <thead class="bg-neutral-50 sticky top-0 z-10 shadow-sm">
                         <tr>
-                            <th class="sticky top-0 bg-neutral-50 px-4 py-4 text-left text-xs md:text-sm font-semibold text-neutral-700 uppercase tracking-wider w-40 md:w-56">
+                            <th class="px-4 py-3 md:px-6 md:py-4 text-left text-xs md:text-sm font-semibold text-neutral-700 uppercase tracking-wider w-48 md:w-64">
                                 <div class="truncate" title="Proveedor">Proveedor</div>
                             </th>
-                            <th class="sticky top-0 bg-neutral-50 px-4 py-4 text-right text-xs md:text-sm font-semibold text-neutral-700 uppercase tracking-wider w-32 md:w-40">
+                            <th class="px-4 py-3 md:px-6 md:py-4 text-right text-xs md:text-sm font-semibold text-neutral-700 uppercase tracking-wider w-32 md:w-40">
                                 Ingresos
                             </th>
-                            <th class="sticky top-0 bg-neutral-50 px-4 py-4 text-right text-xs md:text-sm font-semibold text-neutral-700 uppercase tracking-wider w-32 md:w-40">
+                            <th class="px-4 py-3 md:px-6 md:py-4 text-right text-xs md:text-sm font-semibold text-neutral-700 uppercase tracking-wider w-32 md:w-40">
                                 Gastos
                             </th>
-                            <th class="sticky top-0 bg-neutral-50 px-4 py-4 text-right text-xs md:text-sm font-semibold text-neutral-700 uppercase tracking-wider w-36 md:w-44">
+                            <th class="px-4 py-3 md:px-6 md:py-4 text-right text-xs md:text-sm font-semibold text-neutral-700 uppercase tracking-wider w-36 md:w-44">
                                 Utilidad Bruta
                             </th>
-                            <th class="sticky top-0 bg-neutral-50 px-4 py-4 text-center text-xs md:text-sm font-semibold text-neutral-700 uppercase tracking-wider w-28 md:w-32">
+                            <th class="px-4 py-3 md:px-6 md:py-4 text-center text-xs md:text-sm font-semibold text-neutral-700 uppercase tracking-wider w-28 md:w-32">
                                 Detalle
                             </th>
                         </tr>
@@ -146,23 +146,23 @@
                             <!-- Fila principal -->
                             <tbody x-data="{ open: false }" class="hover:bg-neutral-50 transition duration-200">
                                 <tr class="hover:bg-neutral-50 transition duration-150">
-                                    <td class="px-4 py-5 text-sm font-medium text-neutral-900">
-                                        <div class="truncate max-w-[140px] md:max-w-[220px]" title="{{ $provider->name }}">
+                                    <td class="px-4 py-4 md:px-6 md:py-5 text-sm font-medium text-neutral-900">
+                                        <div class="truncate max-w-[180px] md:max-w-[240px]" title="{{ $provider->name }}">
                                             {{ $provider->name }}
                                         </div>
                                     </td>
-                                    <td class="px-4 py-5 text-right text-sm font-medium text-secondary-700">
+                                    <td class="px-4 py-4 md:px-6 md:py-5 text-right text-sm font-medium text-secondary-700 whitespace-nowrap">
                                         ${{ number_format($provIncomes, 2) }}
                                     </td>
-                                    <td class="px-4 py-5 text-right text-sm font-medium text-accent-700">
+                                    <td class="px-4 py-4 md:px-6 md:py-5 text-right text-sm font-medium text-accent-700 whitespace-nowrap">
                                         ${{ number_format($provExpenses, 2) }}
                                     </td>
-                                    <td class="px-4 py-5 text-right text-sm font-bold {{ $provUtilidad >= 0 ? 'text-secondary-700' : 'text-accent-700' }}">
+                                    <td class="px-4 py-4 md:px-6 md:py-5 text-right text-sm font-bold {{ $provUtilidad >= 0 ? 'text-secondary-700' : 'text-accent-700' }} whitespace-nowrap">
                                         ${{ number_format($provUtilidad, 2) }}
                                     </td>
-                                    <td class="px-4 py-5 text-center">
+                                    <td class="px-4 py-4 md:px-6 md:py-5 text-center">
                                         <button @click="open = !open"
-                                                class="text-primary-600 hover:text-primary-800 font-medium transition duration-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 rounded px-3 py-1"
+                                                class="text-primary-600 hover:text-primary-800 font-medium transition duration-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 rounded px-3 py-1 text-sm md:text-base"
                                                 aria-label="Ver u ocultar detalle">
                                             <span x-text="open ? 'Ocultar' : 'Ver'"></span>
                                         </button>
@@ -171,22 +171,22 @@
 
                                 <!-- Fila expandible -->
                                 <tr x-show="open" class="bg-neutral-50 transition-all duration-300 ease-in-out">
-                                    <td colspan="5" class="px-2 md:px-4 py-2 md:py-6">
-                                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-2 lg:gap-4">
+                                    <td colspan="5" class="px-4 py-4 md:px-6 md:py-6">
+                                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-8">
                                             <!-- Ingresos -->
-                                            <div class="bg-white rounded-lg shadow-sm p-5">
-                                                <h4 class="font-semibold text-secondary-700 mb-4 text-lg">
+                                            <div class="bg-white rounded-lg shadow-sm p-4 md:p-5">
+                                                <h4 class="font-semibold text-secondary-700 mb-3 md:mb-4 text-base md:text-lg">
                                                     Ingresos ({{ $provider->incomes->count() }})
                                                 </h4>
                                                 @if($provider->incomes->isNotEmpty())
-                                                    <ul class="space-y-4 text-sm">
+                                                    <ul class="space-y-3 md:space-y-4 text-sm">
                                                         @foreach($provider->incomes as $income)
                                                             <li class="border-l-4 border-secondary-300 pl-4">
-                                                                <div class="flex justify-between items-baseline">
-                                                                    <span class="font-medium text-neutral-900 truncate max-w-[180px]" title="{{ $income->date->format('d/m/Y') }}">
+                                                                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-baseline gap-1 sm:gap-0">
+                                                                    <span class="font-medium text-neutral-900 truncate max-w-[180px] sm:max-w-none" title="{{ $income->date->format('d/m/Y') }}">
                                                                         {{ $income->date->format('d/m/Y') }}
                                                                     </span>
-                                                                    <span class="font-bold text-secondary-700 shrink-0">
+                                                                    <span class="font-bold text-secondary-700 whitespace-nowrap">
                                                                         ${{ number_format($income->amount, 2) }}
                                                                     </span>
                                                                 </div>
@@ -208,20 +208,20 @@
                                                 @endif
                                             </div>
 
-                                            <!-- Gastos -->
-                                            <div class="bg-white rounded-lg shadow-sm p-5">
-                                                <h4 class="font-semibold text-accent-700 mb-4 text-lg">
+                                            <!-- Gastos (igual que ingresos pero con accent) -->
+                                            <div class="bg-white rounded-lg shadow-sm p-4 md:p-5">
+                                                <h4 class="font-semibold text-accent-700 mb-3 md:mb-4 text-base md:text-lg">
                                                     Gastos ({{ $provider->expenses->count() }})
                                                 </h4>
                                                 @if($provider->expenses->isNotEmpty())
-                                                    <ul class="space-y-4 text-sm">
+                                                    <ul class="space-y-3 md:space-y-4 text-sm">
                                                         @foreach($provider->expenses as $expense)
                                                             <li class="border-l-4 border-accent-300 pl-4">
-                                                                <div class="flex justify-between items-baseline">
-                                                                    <span class="font-medium text-neutral-900 truncate max-w-[180px]" title="{{ $expense->date->format('d/m/Y') }}">
+                                                                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-baseline gap-1 sm:gap-0">
+                                                                    <span class="font-medium text-neutral-900 truncate max-w-[180px] sm:max-w-none" title="{{ $expense->date->format('d/m/Y') }}">
                                                                         {{ $expense->date->format('d/m/Y') }}
                                                                     </span>
-                                                                    <span class="font-bold text-accent-700 shrink-0">
+                                                                    <span class="font-bold text-accent-700 whitespace-nowrap">
                                                                         ${{ number_format($expense->amount, 2) }}
                                                                     </span>
                                                                 </div>
@@ -249,7 +249,7 @@
 
                         @empty
                             <tr>
-                                <td colspan="5" class="px-6 py-16 text-center text-neutral-600 text-lg">
+                                <td colspan="5" class="px-6 py-16 text-center text-neutral-600 text-base md:text-lg">
                                     No hay datos para mostrar con los filtros aplicados.
                                 </td>
                             </tr>
@@ -258,5 +258,6 @@
                 </table>
             </div>
         </div>
+
     </div>
 @endsection
