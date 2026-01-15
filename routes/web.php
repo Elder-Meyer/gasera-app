@@ -19,12 +19,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    
+    Route::get('/utilities', [App\Http\Controllers\UtilityController::class, 'index'])->name('utilities.index');
+    Route::resource('providers', ProviderController::class);
+    Route::resource('incomes', IncomeController::class);
+    Route::resource('expenses', ExpenseController::class);
 });
 
-Route::get('/utilities', [App\Http\Controllers\UtilityController::class, 'index'])->name('utilities.index');
-
-Route::resource('providers', ProviderController::class);
-Route::resource('incomes', IncomeController::class);
-Route::resource('expenses', ExpenseController::class);
 
 require __DIR__.'/auth.php';
