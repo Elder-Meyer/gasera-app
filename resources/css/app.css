@@ -1,3 +1,22 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Personalización de la barra de scroll */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 4px;  /* Grosor para scroll vertical */
+    height: 4px; /* Grosor para scroll horizontal */
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: #d4d4d4; /* Color neutral-300 */
+    border-radius: 20px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background-color: #a3a3a3; /* Color neutral-400 al pasar el mouse */
+}

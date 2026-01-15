@@ -3,12 +3,12 @@
 @section('content')
     <div class="container mx-auto px-4 py-4 md:py-8 max-w-7xl">
         <!-- Título principal -->
-        <h1 class="text-3xl md:text-4xl font-bold text-neutral-900 mb-5 md:mb-10 text-center">
+        <h1 class="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-neutral-900 mb-5 md:mb-10 text-center">
             Resumen por Proveedor
         </h1>
 
         <!-- Filtros - Tarjeta elevada con colapsable en móvil -->
-        <div x-data="{ filtersOpen: false }" class="bg-white rounded-xl shadow-md border border-neutral-200 overflow-hidden mb-4 md:mb-12">
+        <div x-data="{ filtersOpen: false }" class="bg-white rounded-xl shadow-md border border-neutral-200 overflow-hidden mb-4">
             <!-- Cabecera del colapsable (visible siempre) -->
             <div class="flex items-center justify-between px-6 py-4 bg-neutral-50 border-b border-neutral-200 md:hidden">
                 <h3 class="text-lg font-medium text-neutral-800">Filtros</h3>
@@ -86,7 +86,7 @@
         </div>
 
         <!-- Tarjetas de resumen global - Elevadas con borde de color -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6 mb-4 md:mb-12">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6 mb-4">
             <!-- Ingresos -->
             <div class="bg-white rounded-xl shadow-md border-l-4 border-secondary-500 p-6">
                 <h3 class="text-lg font-medium text-neutral-700 mb-3">Total Ingresos</h3>
@@ -112,120 +112,151 @@
             </div>
         </div>
 
-        <!-- Tabla por proveedor - Manteniendo tu estructura funcional -->
+        <!-- Tabla por proveedor - Con scroll horizontal, cabecera sticky y textos truncados -->
         <div class="bg-white rounded-xl shadow-lg overflow-hidden">
-            <table class="min-w-full divide-y divide-neutral-200">
-                <thead class="bg-neutral-50">
-                    <tr>
-                        <th class="px-6 py-4 text-left text-sm font-semibold text-neutral-700 uppercase tracking-wider">Proveedor</th>
-                        <th class="px-6 py-4 text-right text-sm font-semibold text-neutral-700 uppercase tracking-wider">Ingresos</th>
-                        <th class="px-6 py-4 text-right text-sm font-semibold text-neutral-700 uppercase tracking-wider">Gastos</th>
-                        <th class="px-6 py-4 text-right text-sm font-semibold text-neutral-700 uppercase tracking-wider">Utilidad Bruta</th>
-                        <th class="px-6 py-4 text-center text-sm font-semibold text-neutral-700 uppercase tracking-wider">Detalle</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-neutral-200 bg-white">
-                    @forelse($providers as $provider)
-                        @php
-                            $provIncomes = $provider->incomes->sum('amount');
-                            $provExpenses = $provider->expenses->sum('amount');
-                            $provUtilidad = $provIncomes - $provExpenses;
-                        @endphp
-
-                        <!-- Fila principal -->
-                        <tbody x-data="{ open: false }" class="hover:bg-neutral-50 transition duration-200">
-                            <tr class="hover:bg-gray-50 transition duration-150">
-                                <td class="px-6 py-5 text-sm font-medium text-neutral-900">
-                                    {{ $provider->name }}
-                                </td>
-                                <td class="px-6 py-5 text-right text-sm font-medium text-secondary-700">
-                                    ${{ number_format($provIncomes, 2) }}
-                                </td>
-                                <td class="px-6 py-5 text-right text-sm font-medium text-accent-700">
-                                    ${{ number_format($provExpenses, 2) }}
-                                </td>
-                                <td class="px-6 py-5 text-right text-sm font-bold {{ $provUtilidad >= 0 ? 'text-secondary-700' : 'text-accent-700' }}">
-                                    ${{ number_format($provUtilidad, 2) }}
-                                </td>
-                                <td class="px-6 py-5 text-center">
-                                    <button @click="open = !open"
-                                            class="text-primary-600 hover:text-primary-800 font-medium transition duration-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 rounded px-3 py-1">
-                                        <span x-text="open ? 'Ocultar' : 'Ver'"></span>
-                                    </button>
-                                </td>
-                            </tr>
-                            
-                            <!-- Fila expandible -->
-                            <tr x-show="open" class="bg-neutral-50 transition-all duration-300 ease-in-out">
-                                <td colspan="5" class="px-6 py-6">
-                                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                                        <!-- Ingresos -->
-                                        <div class="bg-white rounded-lg shadow-sm p-5">
-                                            <h4 class="font-semibold text-secondary-700 mb-4 text-lg">
-                                                Ingresos ({{ $provider->incomes->count() }})
-                                            </h4>
-                                            @if($provider->incomes->isNotEmpty())
-                                                <ul class="space-y-4 text-sm">
-                                                    @foreach($provider->incomes as $income)
-                                                        <li class="border-l-4 border-secondary-300 pl-4">
-                                                            <div class="flex justify-between items-baseline">
-                                                                <span class="font-medium text-neutral-900">{{ $income->date->format('d/m/Y') }}</span>
-                                                                <span class="font-bold text-secondary-700">${{ number_format($income->amount, 2) }}</span>
-                                                            </div>
-                                                            <div class="text-neutral-700">{{ $income->concept }}</div>
-                                                            @if($income->description)
-                                                                <p class="text-neutral-600 text-xs mt-1 italic">{{ $income->description }}</p>
-                                                            @endif
-                                                        </li>
-                                                    @endforeach
-                                                </ul>
-                                            @else
-                                                <p class="text-neutral-500 italic text-center py-6">
-                                                    No hay ingresos en este período
-                                                </p>
-                                            @endif
-                                        </div>
-    
-                                        <!-- Gastos -->
-                                        <div class="bg-white rounded-lg shadow-sm p-5">
-                                            <h4 class="font-semibold text-accent-700 mb-4 text-lg">
-                                                Gastos ({{ $provider->expenses->count() }})
-                                            </h4>
-                                            @if($provider->expenses->isNotEmpty())
-                                                <ul class="space-y-4 text-sm">
-                                                    @foreach($provider->expenses as $expense)
-                                                        <li class="border-l-4 border-accent-300 pl-4">
-                                                            <div class="flex justify-between items-baseline">
-                                                                <span class="font-medium text-neutral-900">{{ $expense->date->format('d/m/Y') }}</span>
-                                                                <span class="font-bold text-accent-700">${{ number_format($expense->amount, 2) }}</span>
-                                                            </div>
-                                                            <div class="text-neutral-700">{{ $expense->concept }}</div>
-                                                            @if($expense->description)
-                                                                <p class="text-neutral-600 text-xs mt-1 italic">{{ $expense->description }}</p>
-                                                            @endif
-                                                        </li>
-                                                    @endforeach
-                                                </ul>
-                                            @else
-                                                <p class="text-neutral-500 italic text-center py-6">
-                                                    No hay gastos en este período
-                                                </p>
-                                            @endif
-                                        </div>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-
-                    @empty
+            <div class="overflow-x-auto max-h-[95dvh] custom-scrollbar">
+                <table class="min-w-full divide-y divide-neutral-200 table-fixed w-full">
+                    <thead class="bg-neutral-50 sticky top-0 z-100 shadow-sm">
                         <tr>
-                            <td colspan="5" class="px-6 py-16 text-center text-neutral-600 text-lg">
-                                No hay datos para mostrar con los filtros aplicados.
-                            </td>
+                            <th class="sticky top-0 bg-neutral-50 px-4 py-4 text-left text-xs md:text-sm font-semibold text-neutral-700 uppercase tracking-wider w-40 md:w-56">
+                                <div class="truncate" title="Proveedor">Proveedor</div>
+                            </th>
+                            <th class="sticky top-0 bg-neutral-50 px-4 py-4 text-right text-xs md:text-sm font-semibold text-neutral-700 uppercase tracking-wider w-32 md:w-40">
+                                Ingresos
+                            </th>
+                            <th class="sticky top-0 bg-neutral-50 px-4 py-4 text-right text-xs md:text-sm font-semibold text-neutral-700 uppercase tracking-wider w-32 md:w-40">
+                                Gastos
+                            </th>
+                            <th class="sticky top-0 bg-neutral-50 px-4 py-4 text-right text-xs md:text-sm font-semibold text-neutral-700 uppercase tracking-wider w-36 md:w-44">
+                                Utilidad Bruta
+                            </th>
+                            <th class="sticky top-0 bg-neutral-50 px-4 py-4 text-center text-xs md:text-sm font-semibold text-neutral-700 uppercase tracking-wider w-28 md:w-32">
+                                Detalle
+                            </th>
                         </tr>
-                    @endforelse
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody class="divide-y divide-neutral-200 bg-white">
+                        @forelse($providers as $provider)
+                            @php
+                                $provIncomes = $provider->incomes->sum('amount');
+                                $provExpenses = $provider->expenses->sum('amount');
+                                $provUtilidad = $provIncomes - $provExpenses;
+                            @endphp
+
+                            <!-- Fila principal -->
+                            <tbody x-data="{ open: false }" class="hover:bg-neutral-50 transition duration-200">
+                                <tr class="hover:bg-neutral-50 transition duration-150">
+                                    <td class="px-4 py-5 text-sm font-medium text-neutral-900">
+                                        <div class="truncate max-w-[140px] md:max-w-[220px]" title="{{ $provider->name }}">
+                                            {{ $provider->name }}
+                                        </div>
+                                    </td>
+                                    <td class="px-4 py-5 text-right text-sm font-medium text-secondary-700">
+                                        ${{ number_format($provIncomes, 2) }}
+                                    </td>
+                                    <td class="px-4 py-5 text-right text-sm font-medium text-accent-700">
+                                        ${{ number_format($provExpenses, 2) }}
+                                    </td>
+                                    <td class="px-4 py-5 text-right text-sm font-bold {{ $provUtilidad >= 0 ? 'text-secondary-700' : 'text-accent-700' }}">
+                                        ${{ number_format($provUtilidad, 2) }}
+                                    </td>
+                                    <td class="px-4 py-5 text-center">
+                                        <button @click="open = !open"
+                                                class="text-primary-600 hover:text-primary-800 font-medium transition duration-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 rounded px-3 py-1"
+                                                aria-label="Ver u ocultar detalle">
+                                            <span x-text="open ? 'Ocultar' : 'Ver'"></span>
+                                        </button>
+                                    </td>
+                                </tr>
+
+                                <!-- Fila expandible -->
+                                <tr x-show="open" class="bg-neutral-50 transition-all duration-300 ease-in-out">
+                                    <td colspan="5" class="px-2 md:px-4 py-2 md:py-6">
+                                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-2 lg:gap-4">
+                                            <!-- Ingresos -->
+                                            <div class="bg-white rounded-lg shadow-sm p-5">
+                                                <h4 class="font-semibold text-secondary-700 mb-4 text-lg">
+                                                    Ingresos ({{ $provider->incomes->count() }})
+                                                </h4>
+                                                @if($provider->incomes->isNotEmpty())
+                                                    <ul class="space-y-4 text-sm">
+                                                        @foreach($provider->incomes as $income)
+                                                            <li class="border-l-4 border-secondary-300 pl-4">
+                                                                <div class="flex justify-between items-baseline">
+                                                                    <span class="font-medium text-neutral-900 truncate max-w-[180px]" title="{{ $income->date->format('d/m/Y') }}">
+                                                                        {{ $income->date->format('d/m/Y') }}
+                                                                    </span>
+                                                                    <span class="font-bold text-secondary-700 shrink-0">
+                                                                        ${{ number_format($income->amount, 2) }}
+                                                                    </span>
+                                                                </div>
+                                                                <div class="text-neutral-700 truncate max-w-[220px]" title="{{ $income->concept }}">
+                                                                    {{ $income->concept }}
+                                                                </div>
+                                                                @if($income->description)
+                                                                    <p class="text-neutral-600 text-xs mt-1 italic truncate max-w-[220px]" title="{{ $income->description }}">
+                                                                        {{ $income->description }}
+                                                                    </p>
+                                                                @endif
+                                                            </li>
+                                                        @endforeach
+                                                    </ul>
+                                                @else
+                                                    <p class="text-neutral-500 italic text-center py-6">
+                                                        No hay ingresos en este período
+                                                    </p>
+                                                @endif
+                                            </div>
+
+                                            <!-- Gastos -->
+                                            <div class="bg-white rounded-lg shadow-sm p-5">
+                                                <h4 class="font-semibold text-accent-700 mb-4 text-lg">
+                                                    Gastos ({{ $provider->expenses->count() }})
+                                                </h4>
+                                                @if($provider->expenses->isNotEmpty())
+                                                    <ul class="space-y-4 text-sm">
+                                                        @foreach($provider->expenses as $expense)
+                                                            <li class="border-l-4 border-accent-300 pl-4">
+                                                                <div class="flex justify-between items-baseline">
+                                                                    <span class="font-medium text-neutral-900 truncate max-w-[180px]" title="{{ $expense->date->format('d/m/Y') }}">
+                                                                        {{ $expense->date->format('d/m/Y') }}
+                                                                    </span>
+                                                                    <span class="font-bold text-accent-700 shrink-0">
+                                                                        ${{ number_format($expense->amount, 2) }}
+                                                                    </span>
+                                                                </div>
+                                                                <div class="text-neutral-700 truncate max-w-[220px]" title="{{ $expense->concept }}">
+                                                                    {{ $expense->concept }}
+                                                                </div>
+                                                                @if($expense->description)
+                                                                    <p class="text-neutral-600 text-xs mt-1 italic truncate max-w-[220px]" title="{{ $expense->description }}">
+                                                                        {{ $expense->description }}
+                                                                    </p>
+                                                                @endif
+                                                            </li>
+                                                        @endforeach
+                                                    </ul>
+                                                @else
+                                                    <p class="text-neutral-500 italic text-center py-6">
+                                                        No hay gastos en este período
+                                                    </p>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+
+                        @empty
+                            <tr>
+                                <td colspan="5" class="px-6 py-16 text-center text-neutral-600 text-lg">
+                                    No hay datos para mostrar con los filtros aplicados.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 @endsection
